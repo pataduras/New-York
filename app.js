@@ -101,10 +101,11 @@ function dia(d, foco) {
   <nav class="tira" aria-label="Días del viaje">${DIAS.map(q=>`<a href="#${idDia(q.f)}" ${q===d?'aria-current="page"':""}>${num(q.f)}<span>${sem(q.f).slice(0,3)}</span></a>`).join("")}</nav>
   <div class="w"><p class="resumen">${d.res}</p>
   <details class="ojo" ${act<1?"open":""}><summary>Para tener en cuenta</summary><ul>${d.a.map(a=>`<li>${a}</li>`).join("")}</ul></details>
+  ${INGLES.dias[d.f.slice(8)] ? `<details class="ojo ingles"><summary>Inglés para hoy</summary><div class="in">${frasesDia(d.f.slice(8))}<p class="mas"><a href="#ingles">Ver todas las frases</a></p></div></details>` : ""}
   <section class="mapa" id="mapa" aria-label="Mapa del día"><div class="cuad" id="cuad"></div><div class="ctl" id="ctl"></div></section>
   <p class="aviso-mapa"><span class="ley"><i></i>Lo que ustedes pidieron</span> <span class="ley"><i class="b"></i>Lo que sumé</span> <span class="ley"><i class="c"></i>Hotel</span> ${pie?"Caminan "+metros(pie)+" entre paradas. ":""}El mapa funciona sin internet.</p>
   <ol class="reco">${d.p.map((p,j) => parada(p,j,j===act)).join("")}</ol>
-  ${d.v ? `<section class="subte vuelta"><div class="tit"><h2>Volver al hotel</h2><a ${ext} href="${gmq(hotel, Q(d.p[d.p.length-1].l), "transit")}" aria-label="Ver en Google Maps la ruta al hotel">Ver ruta</a></div>${d.v.t?`<p>${d.v.t}</p>`:""}${(d.v.ir||[]).map(boleto).join("")}</section>` : ""}
+  ${d.v ? `<section class="subte vuelta"><div class="tit"><h2>Volver al hotel</h2><a ${ext} href="${gmq(hotel, Q(d.p.filter(p => p.l).pop().l), "transit")}" aria-label="Ver en Google Maps la ruta al hotel">Ver ruta</a></div>${d.v.t?`<p>${d.v.t}</p>`:""}${(d.v.ir||[]).map(boleto).join("")}</section>` : ""}
   <div class="volver-h"><a ${ext} href="${gmq(hotel)}"><b>Ir al hotel desde donde estoy</b><span>${LUGARES.hotel.dir}</span></a></div>
   <nav class="sig" aria-label="Otros días">${ant?`<a href="#${idDia(ant.f)}"><small>Anterior, ${sem(ant.f)} ${num(ant.f)}</small>${ant.t}</a>`:""}${sig?`<a href="#${idDia(sig.f)}"><small>Siguiente, ${sem(sig.f)} ${num(sig.f)}</small>${sig.t}</a>`:""}</nav></div>`;
   $(".tira [aria-current]")?.scrollIntoView({inline:"center",block:"nearest"});
@@ -122,7 +123,7 @@ function mapa(d) {
   const chico = matchMedia("(pointer:coarse)").matches, ps = d.p.filter(p => p.l), LL = k => LUGARES[k].ll;
   mp = L.map("cuad", { dragging: !chico, scrollWheelZoom: false, zoomSnap: .25, minZoom: 11, maxZoom: 18 });
   mp.attributionControl.setPrefix(false);
-  for (const m in MAPAS) L.imageOverlay("mapas/"+m+".webp", MAPAS[m], { attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', zIndex: m==="manhattan"?2:1 }).addTo(mp);
+  for (const m in MAPAS) L.imageOverlay(""+m+".webp", MAPAS[m], { attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', zIndex: m==="manhattan"?2:1 }).addTo(mp);
   /* con internet se suma el detalle en vivo; sin internet queda el mapa guardado */
   if (navigator.onLine && location.protocol === "https:" && !/claude/.test(location.hostname))
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, errorTileUrl: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" }).addTo(mp);
@@ -148,6 +149,33 @@ function mapa(d) {
 }
 addEventListener("keydown", e => { if (e.key === "Escape" && $(".mapa.grande")) mp.cierra(); });
 
+/* ---------- inglés ---------- */
+const VOZ = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+const PARL = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg>';
+const frase = ([en,es,pr]) => `<li class="frase" data-b="${esc(norm(en+" "+es))}"><div><p class="en" lang="en">${en}</p><p class="es">${es}</p><p class="pr">${pr}</p></div>${VOZ?`<button class="voz" data-voz="${esc(en)}" aria-label="Escuchar: ${esc(en)}">${PARL}</button>`:""}</li>`;
+const oida = ([en,es,re]) => `<li class="frase oida" data-b="${esc(norm(en+" "+es))}"><div><p class="en" lang="en">${en}</p><p class="es">${es}</p><p class="re">Respuesta: <b>${re}</b></p></div>${VOZ?`<button class="voz" data-voz="${esc(en)}" aria-label="Escuchar: ${esc(en)}">${PARL}</button>`:""}</li>`;
+const frasesDia = k => INGLES.dias[k].map(([t,f]) => `<h3>${t}</h3><ul>${f.map(frase).join("")}</ul>`).join("");
+function habla(t) {
+  const s = speechSynthesis, u = new SpeechSynthesisUtterance(t.replace(/\s\/\s/g, ". ")), vs = s.getVoices();
+  u.lang = "en-US"; u.rate = .85; const v = vs.find(v => /en[-_]US/i.test(v.lang) && v.localService) || vs.find(v => /^en/i.test(v.lang)); if (v) u.voice = v;
+  s.cancel(); s.speak(u);
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-voz]"); if (b) habla(b.dataset.voz); });
+function ingles() {
+  const dh = hoy().slice(8);
+  V.innerHTML = `<div class="w sec ing"><h1>Inglés</h1><p>Las frases que van a necesitar, con lo que significan y cómo suenan.${VOZ?" El parlante las dice en voz alta.":""}</p>
+  <p class="clave"><b>Cómo leer la pronunciación:</b> léanla como si fuera español. La sílaba en mayúsculas va más fuerte, la j es suave, como un soplido, y la sh suena como en «show».</p>
+  <div class="buscar"><label for="qi">Buscar una frase</label><input id="qi" type="search" autocomplete="off" placeholder="baño, cuenta, talle…"></div><p id="nada" class="gris" role="status"></p>
+  <h2 class="tb">Para cada situación</h2>${INGLES.grupos.map((g,i) => `<details class="grupo" ${i?"":"open"}><summary>${g.t}</summary><ul>${g.f.map(frase).join("")}</ul>${g.o?`<h3>Lo que les pueden decir</h3><ul>${g.o.map(oida).join("")}</ul>`:""}</details>`).join("")}
+  <h2 class="tb">Para cada día</h2>${DIAS.map(d => { const k = d.f.slice(8); return `<details class="grupo" ${k===dh?"open":""}><summary>${mayus(sem(d.f))} ${num(d.f)}: ${d.t}</summary>${frasesDia(k)}</details>`; }).join("")}
+  <h2 class="tb">Carteles y palabras</h2><table class="tb">${INGLES.carteles.map(([a,b]) => `<tr><td lang="en"><b>${a}</b></td><td>${b}</td></tr>`).join("")}</table></div>`;
+  const gs = [...document.querySelectorAll(".grupo")], ini = gs.map(g => g.open);
+  $("#qi").oninput = e => { const q = norm(e.target.value.trim()), f = q.length > 1; let n = 0;
+    document.querySelectorAll(".tb").forEach(x => x.hidden = f);
+    gs.forEach((g,i) => { let c = 0; g.querySelectorAll(".frase").forEach(x => { const s = !f || x.dataset.b.includes(q); x.hidden = !s; c += s; }); g.querySelectorAll("h3").forEach(h => h.hidden = f && !h.nextElementSibling.querySelector(".frase:not([hidden])")); g.hidden = !c; g.open = f ? c > 0 : ini[i]; n += c; });
+    $("#nada").textContent = f && !n ? "No hay frases con esa palabra. Prueben con otra." : ""; };
+}
+
 /* ---------- moverse y datos ---------- */
 function ayuda(k) { V.innerHTML = `<div class="w sec">${AYUDA[k].replace(/\{\{([A-Z0-9 ]+)\}\}/g, (_,l) => balas(l.split(" ")))}</div>`; estadoSW(); }
 async function estadoSW() {
@@ -159,11 +187,13 @@ async function estadoSW() {
 
 /* ---------- navegación ---------- */
 function ir() {
+  if (VOZ) speechSynthesis.cancel();
   mp?.remove(); mp = null; V.onclick = null; document.body.style.overflow = "";
   const h = location.hash.slice(1), m = /^d-(\d\d)(?:-(\d+))?$/.exec(h); let s = "inicio", foco = null, d;
   if (m && (d = DIAS.find(d => d.f.endsWith("-"+m[1])))) { foco = m[2]; dia(d, foco); if (d.f === hoy()) s = "hoy"; }
   else if (h === "hoy") { d = estado().d; dia(d); s = h; const a = $("#p"+actual(d)); if (a) { a.scrollIntoView({block:"center"}); foco = 1; } }
   else if (h === "moverse" || h === "datos") { ayuda(h); s = h; }
+  else if (h === "ingles") { ingles(); s = h; }
   else inicio();
   document.querySelectorAll("#menu a").forEach(a => a.dataset.s === s ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
   if (foco == null) scrollTo(0,0);

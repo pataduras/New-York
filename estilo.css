@@ -1,7 +1,7 @@
 /* Señalética del subte de Nueva York: cartel negro con filete blanco, letra blanca,
    y el color reservado para los círculos de las líneas. */
-@font-face{font-family:Overpass;src:url(lib/overpass-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
-@font-face{font-family:Overpass;src:url(lib/overpass-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2212}
+@font-face{font-family:Overpass;src:url(overpass-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Overpass;src:url(overpass-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2212}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#111,#f3f3f3);--gris:light-dark(#5b5b5b,#b3b3b3);--linea:light-dark(#d6d6d6,#414141);--suave:light-dark(#efefef,#2a2a2a);--ojo:light-dark(#fff0b3,#42380c);--ojot:light-dark(#3a2f00,#ffe99a);--cartel:#111;--agua:light-dark(#d5e6ee,#22333c);--tierra:light-dark(#fff,#4a4a4a);--verde:light-dark(#b9dcb0,#3c6b3a);--c:light-dark(#111,#f3f3f3);--ct:light-dark(#fff,#111)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box;min-width:0}
@@ -19,7 +19,7 @@ main{outline:0}.w{max-width:760px;margin:auto;padding-inline:18px}
 .ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* menú */
-#menu{position:fixed;inset:auto 0 0;z-index:1200;background:var(--bg);border-top:1px solid var(--linea);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+#menu{position:fixed;inset:auto 0 0;z-index:1200;background:var(--bg);border-top:1px solid var(--linea);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
 #menu a{display:grid;justify-items:center;gap:2px;padding:9px 2px 7px;font-size:13px;font-weight:650;text-decoration:none;color:var(--gris)}
 #menu a[aria-current]{color:var(--ink);box-shadow:inset 0 4px var(--ink)}
 #menu svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -136,11 +136,17 @@ details.ficha[open] summary::after{rotate:225deg;margin-top:2px}
 .lineas li{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;line-height:1.3}
 table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:10px 0 7px;border-bottom:1px solid var(--linea);vertical-align:top;line-height:1.3}td:last-child{text-align:right;font-weight:700;padding-left:14px;width:42%}
 .par .enl{gap:6px;margin-top:8px;flex-wrap:nowrap}.par .enl a,.par .enl button{padding:6px 11px 3px;font-size:15.5px;white-space:nowrap}.pa{margin-bottom:8px}
+.ingles{background:var(--suave);color:var(--ink)}.ingles .in{padding:0 16px 14px}.ojo.ingles ul{padding:0}.ojo.ingles li{padding:10px 0 8px}.ojo.ingles li::before{content:none}
+.ingles h3,.grupo h3{font-size:17px;font-weight:800;margin-top:16px}.mas a{font-weight:650;display:inline-flex;min-height:44px;align-items:center}
+.frase{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;border-bottom:1px solid var(--linea);padding:12px 0 9px}.frase[hidden],.grupo[hidden]{display:none}
+.frase p{line-height:1.35;margin:0}.en{font-size:20px;font-weight:800}.es{font-size:17px}.pr{color:var(--gris);font-size:16px}.re{font-size:16px;margin-top:3px!important}
+.voz{width:46px;height:46px;border:2px solid var(--ink);background:none;color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}.voz:active{background:var(--ink);color:var(--bg)}.voz .ico{margin:0}
+.grupo{border-bottom:2px solid var(--ink)}.grupo>summary{cursor:pointer;font-weight:800;font-size:20px;line-height:1.25;padding:15px 0 11px;min-height:50px}.grupo ul{padding:0 0 10px}.clave{background:var(--suave);padding:13px 15px 10px;margin-top:14px}
 li[id^=p]{scroll-margin-top:8px}
-@media(min-width:760px){.portada{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}.senales{grid-template-columns:1fr 1fr}.fecha{display:flex}.fecha .num{font-size:104px}}
+@media(min-width:760px){.portada{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}.senales{grid-template-columns:1fr 1fr}.fecha{display:flex;gap:18px}.fecha .num{font-size:104px}}
 @media(min-width:900px){
  body{padding-bottom:0;padding-top:58px}
- #menu{inset:0 0 auto;border-top:0;border-bottom:1px solid var(--linea);grid-template-columns:repeat(4,auto);justify-content:center;gap:26px}
+ #menu{inset:0 0 auto;border-top:0;border-bottom:1px solid var(--linea);grid-template-columns:repeat(5,auto);justify-content:center;gap:26px}
  #menu a{display:flex;align-items:center;gap:8px;font-size:17px;padding:16px 6px 12px}
  #menu a[aria-current]{box-shadow:inset 0 -5px var(--ink)}
  .mapa .cuad{height:440px}
